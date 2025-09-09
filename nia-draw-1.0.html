@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nia Draw</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: manipulation;
+        }
+        
+        .app-header {
+            display: flex;
+            align-items: center;
+            margin: 5px 0 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .app-title {
+            color: #4a6fa5;
+            font-size: 22px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 100%;
+            background-color: white;
+            padding: 8px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tool-btn {
+            padding: 10px 12px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            transition: all 0.2s;
+            color: #555;
+            min-width: 44px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .tool-btn:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .tool-btn.active {
+            background-color: #4a6fa5;
+            color: white;
+            border-color: #3a5a80;
+        }
+        
+        .size-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .size-btn.active {
+            background-color: #4a6fa5;
+            color: white;
+            border-color: #3a5a80;
+        }
+        
+        .color-selector {
+            width: 100%;
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .color-categories {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .color-category-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: transform 0.2s;
+            padding: 0;
+        }
+        
+        .color-category-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-category-btn.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+        
+        .color-options {
+            display: none;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 6px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: calc(100% - 12px);
+            margin-top: 6px;
+        }
+        
+        .color-options.active {
+            display: flex;
+        }
+        
+        .color-option {
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: all 0.2s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border: 2px solid #333;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        
+        .canvas-container {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        canvas {
+            border: 1px solid #ccc;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 780/840;
+            touch-action: none;
+        }
+        
+        @media (max-width: 600px) {
+            .tool-btn {
+                padding: 8px 10px;
+                font-size: 16px;
+                min-width: 40px;
+            }
+            
+            .size-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+            
+            .color-category-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+            
+            .color-option {
+                width: 28px;
+                height: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <i class="fas fa-paint-brush" style="color: #4a6fa5; font-size: 24px;"></i>
+        <h1 class="app-title">Nia Draw</h1>
+    </div>
+    
+    <div class="toolbar">
+        <!-- Ferramentas -->
+        <button class="tool-btn active" id="pencil-btn" title="Pincel">
+            <i class="fas fa-pencil-alt"></i>
+        </button>
+        <button class="tool-btn" id="eraser-btn" title="Borracha">
+            <i class="fas fa-eraser"></i>
+        </button>
+        <button class="tool-btn" id="paint-btn" title="Balde de tinta">
+            <i class="fas fa-fill-drip"></i>
+        </button>
+        
+        <!-- Tamanhos (5 opções) -->
+        <button class="size-btn active" data-size="1" title="Muito fino (1px)">1</button>
+        <button class="size-btn" data-size="3" title="Fino (3px)">3</button>
+        <button class="size-btn" data-size="5" title="Médio (5px)">5</button>
+        <button class="size-btn" data-size="10" title="Grosso (10px)">10</button>
+        <button class="size-btn" data-size="15" title="Muito grosso (15px)">15</button>
+        
+        <!-- Ações -->
+        <button class="tool-btn" id="undo-btn" title="Desfazer">
+            <i class="fas fa-undo"></i>
+        </button>
+        <button class="tool-btn" id="redo-btn" title="Refazer">
+            <i class="fas fa-redo"></i>
+        </button>
+        <button class="tool-btn" id="clear-btn" title="Limpar">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+        <button class="tool-btn" id="save-btn" title="Salvar">
+            <i class="fas fa-save"></i>
+        </button>
+    </div>
+    
+    <div class="color-selector">
+        <div class="color-categories">
+            <button class="color-category-btn" style="background-color: #436E45;" data-category="green" title="Verde">
+                <i class="fas fa-tint" style="color: white;"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #73412F;" data-category="brown" title="Marrom">
+                <i class="fas fa-tint" style="color: white;"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #F2EA00;" data-category="yellow" title="Amarelo">
+                <i class="fas fa-tint"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #1B13F2;" data-category="blue" title="Azul">
+                <i class="fas fa-tint" style="color: white;"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #AA00FF;" data-category="purple" title="Lilás">
+                <i class="fas fa-tint" style="color: white;"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #CD0100;" data-category="red" title="Vermelho">
+                <i class="fas fa-tint" style="color: white;"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #F23D91;" data-category="pink" title="Rosa">
+                <i class="fas fa-tint"></i>
+            </button>
+            <button class="color-category-btn" style="background-color: #00010D;" data-category="gray" title="Cinza">
+                <i class="fas fa-tint" style="color: white;"></i>
+            </button>
+        </div>
+        
+        <!-- Opções de cores (inicialmente ocultas) -->
+        <div id="color-options-green" class="color-options">
+            <div class="color-option" style="background-color: #1B3D1F;" data-color="#1B3D1F"></div>
+            <div class="color-option" style="background-color: #2D5C33;" data-color="#2D5C33"></div>
+            <div class="color-option" style="background-color: #3E7A47;" data-color="#3E7A47"></div>
+            <div class="color-option" style="background-color: #4F995B;" data-color="#4F995B"></div>
+            <div class="color-option" style="background-color: #61B76F;" data-color="#61B76F"></div>
+            <div class="color-option" style="background-color: #72D583;" data-color="#72D583"></div>
+            <div class="color-option" style="background-color: #84F497;" data-color="#84F497"></div>
+            <div class="color-option" style="background-color: #95FFA8;" data-color="#95FFA8"></div>
+        </div>
+        
+        <div id="color-options-brown" class="color-options">
+            <div class="color-option" style="background-color: #3D2218;" data-color="#3D2218"></div>
+            <div class="color-option" style="background-color: #5D3323;" data-color="#5D3323"></div>
+            <div class="color-option" style="background-color: #7D452F;" data-color="#7D452F"></div>
+            <div class="color-option" style="background-color: #9D563A;" data-color="#9D563A"></div>
+            <div class="color-option" style="background-color: #BD6745;" data-color="#BD6745"></div>
+            <div class="color-option" style="background-color: #DD7850;" data-color="#DD7850"></div>
+            <div class="color-option" style="background-color: #FD895B;" data-color="#FD895B"></div>
+            <div class="color-option" style="background-color: #FF9A6D;" data-color="#FF9A6D"></div>
+        </div>
+        
+        <div id="color-options-yellow" class="color-options">
+            <div class="color-option" style="background-color: #D9D200;" data-color="#D9D200"></div>
+            <div class="color-option" style="background-color: #E5E000;" data-color="#E5E000"></div>
+            <div class="color-option active" style="background-color: #F2EA00;" data-color="#F2EA00"></div>
+            <div class="color-option" style="background-color: #FFF300;" data-color="#FFF300"></div>
+            <div class="color-option" style="background-color: #FFFA33;" data-color="#FFFA33"></div>
+            <div class="color-option" style="background-color: #FFFB66;" data-color="#FFFB66"></div>
+            <div class="color-option" style="background-color: #FFFC99;" data-color="#FFFC99"></div>
+            <div class="color-option" style="background-color: #FFFDCC;" data-color="#FFFDCC"></div>
+        </div>
+        
+        <div id="color-options-blue" class="color-options">
+            <div class="color-option" style="background-color: #0A0BC2;" data-color="#0A0BC2"></div>
+            <div class="color-option" style="background-color: #1213DA;" data-color="#1213DA"></div>
+            <div class="color-option" style="background-color: #1B13F2;" data-color="#1B13F2"></div>
+            <div class="color-option" style="background-color: #2D2BFF;" data-color="#2D2BFF"></div>
+            <div class="color-option" style="background-color: #4F4DFF;" data-color="#4F4DFF"></div>
+            <div class="color-option" style="background-color: #716FFF;" data-color="#716FFF"></div>
+            <div class="color-option" style="background-color: #9391FF;" data-color="#9391FF"></div>
+            <div class="color-option" style="background-color: #B5B3FF;" data-color="#B5B3FF"></div>
+        </div>
+        
+        <div id="color-options-purple" class="color-options">
+            <div class="color-option" style="background-color: #7A00CC;" data-color="#7A00CC"></div>
+            <div class="color-option" style="background-color: #8F00E6;" data-color="#8F00E6"></div>
+            <div class="color-option" style="background-color: #AA00FF;" data-color="#AA00FF"></div>
+            <div class="color-option" style="background-color: #BB33FF;" data-color="#BB33FF"></div>
+            <div class="color-option" style="background-color: #CC66FF;" data-color="#CC66FF"></div>
+            <div class="color-option" style="background-color: #DD99FF;" data-color="#DD99FF"></div>
+            <div class="color-option" style="background-color: #EECCFF;" data-color="#EECCFF"></div>
+            <div class="color-option" style="background-color: #FFEEFF;" data-color="#FFEEFF"></div>
+        </div>
+        
+        <div id="color-options-red" class="color-options">
+            <div class="color-option" style="background-color: #990000;" data-color="#990000"></div>
+            <div class="color-option" style="background-color: #B30000;" data-color="#B30000"></div>
+            <div class="color-option" style="background-color: #CD0100;" data-color="#CD0100"></div>
+            <div class="color-option" style="background-color: #E60000;" data-color="#E60000"></div>
+            <div class="color-option" style="background-color: #FF1A1A;" data-color="#FF1A1A"></div>
+            <div class="color-option" style="background-color: #FF4D4D;" data-color="#FF4D4D"></div>
+            <div class="color-option" style="background-color: #FF8080;" data-color="#FF8080"></div>
+            <div class="color-option" style="background-color: #FFB3B3;" data-color="#FFB3B3"></div>
+        </div>
+        
+        <div id="color-options-pink" class="color-options">
+            <div class="color-option" style="background-color: #CC0F6B;" data-color="#CC0F6B"></div>
+            <div class="color-option" style="background-color: #E11D7E;" data-color="#E11D7E"></div>
+            <div class="color-option" style="background-color: #F23D91;" data-color="#F23D91"></div>
+            <div class="color-option" style="background-color: #FF5DA7;" data-color="#FF5DA7"></div>
+            <div class="color-option" style="background-color: #FF7DBD;" data-color="#FF7DBD"></div>
+            <div class="color-option" style="background-color: #FF9ED3;" data-color="#FF9ED3"></div>
+            <div class="color-option" style="background-color: #FFBEE9;" data-color="#FFBEE9"></div>
+            <div class="color-option" style="background-color: #FFDFF4;" data-color="#FFDFF4"></div>
+        </div>
+        
+        <div id="color-options-gray" class="color-options">
+            <div class="color-option" style="background-color: #000000;" data-color="#000000"></div>
+            <div class="color-option" style="background-color: #333333;" data-color="#333333"></div>
+            <div class="color-option" style="background-color: #555555;" data-color="#555555"></div>
+            <div class="color-option" style="background-color: #777777;" data-color="#777777"></div>
+            <div class="color-option" style="background-color: #999999;" data-color="#999999"></div>
+            <div class="color-option" style="background-color: #BBBBBB;" data-color="#BBBBBB"></div>
+            <div class="color-option" style="background-color: #DDDDDD;" data-color="#DDDDDD"></div>
+            <div class="color-option" style="background-color: #FFFFFF; border: 1px solid #ccc;" data-color="#FFFFFF"></div>
+        </div>
+    </div>
+    
+    <div class="canvas-container">
+        <canvas id="canvas" width="780" height="840"></canvas>
+    </div>
+    
+    <script>
+        // Configurações iniciais
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const pencilBtn = document.getElementById('pencil-btn');
+        const eraserBtn = document.getElementById('eraser-btn');
+        const paintBtn = document.getElementById('paint-btn');
+        const undoBtn = document.getElementById('undo-btn');
+        const redoBtn = document.getElementById('redo-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const sizeButtons = document.querySelectorAll('.size-btn');
+        const colorCategoryBtns = document.querySelectorAll('.color-category-btn');
+        const colorOptionsContainers = document.querySelectorAll('.color-options');
+        
+        let isDrawing = false;
+        let currentTool = 'pencil';
+        let currentColor = '#F2EA00';
+        let currentSize = 1;
+        let drawingHistory = [];
+        let historyPointer = -1;
+        let lastX = 0;
+        let lastY = 0;
+        let activeColorCategory = null;
+        let scaleFactor = 1;
+
+        // Inicializa o canvas
+        function initCanvas() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = currentSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            saveState();
+        }
+
+        // Salva o estado atual
+        function saveState() {
+            if (historyPointer < drawingHistory.length - 1) {
+                drawingHistory = drawingHistory.slice(0, historyPointer + 1);
+            }
+            drawingHistory.push(canvas.toDataURL());
+            historyPointer = drawingHistory.length - 1;
+            updateUndoRedoButtons();
+        }
+
+        // Restaura um estado
+        function restoreState(index) {
+            if (index >= 0 && index < drawingHistory.length) {
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = drawingHistory[index];
+                historyPointer = index;
+                updateUndoRedoButtons();
+            }
+        }
+
+        // Atualiza botões undo/redo
+        function updateUndoRedoButtons() {
+            undoBtn.disabled = historyPointer <= 0;
+            redoBtn.disabled = historyPointer >= drawingHistory.length - 1;
+        }
+
+        // Configura a ferramenta ativa
+        function setActiveTool(tool) {
+            currentTool = tool;
+            pencilBtn.classList.remove('active');
+            eraserBtn.classList.remove('active');
+            paintBtn.classList.remove('active');
+            
+            if (tool === 'pencil') {
+                pencilBtn.classList.add('active');
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = currentColor;
+            } else if (tool === 'eraser') {
+                eraserBtn.classList.add('active');
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.strokeStyle = 'rgba(0,0,0,1)';
+            } else if (tool === 'paint') {
+                paintBtn.classList.add('active');
+            }
+        }
+
+        // Função flood fill (balde de tinta inteligente)
+        function floodFill(startX, startY, fillColor) {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            const targetColor = getPixelColor(startX, startY, pixels);
+            const fillRgb = hexToRgb(fillColor);
+            
+            if (colorsMatch(targetColor, fillRgb)) return;
+            
+            const stack = [[startX, startY]];
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            while (stack.length) {
+                const [x, y] = stack.pop();
+                const pos = (y * width + x) * 4;
+                
+                if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                
+                const currentColor = {
+                    r: pixels[pos],
+                    g: pixels[pos + 1],
+                    b: pixels[pos + 2],
+                    a: pixels[pos + 3]
+                };
+                
+                if (!colorsMatch(currentColor, targetColor)) continue;
+                
+                // Pinta o pixel
+                pixels[pos] = fillRgb.r;
+                pixels[pos + 1] = fillRgb.g;
+                pixels[pos + 2] = fillRgb.b;
+                pixels[pos + 3] = 255;
+                
+                // Adiciona vizinhos
+                stack.push([x + 1, y]);
+                stack.push([x - 1, y]);
+                stack.push([x, y + 1]);
+                stack.push([x, y - 1]);
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        // Funções auxiliares para o flood fill
+        function getPixelColor(x, y, pixels) {
+            const pos = (y * canvas.width + x) * 4;
+            return {
+                r: pixels[pos],
+                g: pixels[pos + 1],
+                b: pixels[pos + 2],
+                a: pixels[pos + 3]
+            };
+        }
+
+        function colorsMatch(color1, color2) {
+            return color1.r === color2.r && 
+                   color1.g === color2.g && 
+                   color1.b === color2.b;
+        }
+
+        function hexToRgb(hex) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return { r, g, b };
+        }
+
+        // Event listeners para ferramentas
+        pencilBtn.addEventListener('click', () => setActiveTool('pencil'));
+        eraserBtn.addEventListener('click', () => setActiveTool('eraser'));
+        paintBtn.addEventListener('click', () => setActiveTool('paint'));
+
+        // Event listeners para tamanhos
+        sizeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentSize = parseInt(btn.dataset.size);
+                sizeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                ctx.lineWidth = currentSize;
+            });
+        });
+
+        // Event listeners para categorias de cores
+        colorCategoryBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const category = btn.dataset.category;
+                
+                // Fecha todas as opções de cores
+                colorOptionsContainers.forEach(container => {
+                    container.classList.remove('active');
+                });
+                
+                // Remove ativo de todos os botões de categoria
+                colorCategoryBtns.forEach(b => {
+                    b.classList.remove('active');
+                });
+                
+                // Se clicou na mesma categoria, apenas fecha
+                if (activeColorCategory === category) {
+                    activeColorCategory = null;
+                    return;
+                }
+                
+                // Mostra as opções da categoria selecionada
+                document.getElementById(`color-options-${category}`).classList.add('active');
+                btn.classList.add('active');
+                activeColorCategory = category;
+            });
+        });
+
+        // Atualiza os listeners de opções de cores
+        function updateColorOptionsListeners() {
+            const colorOptions = document.querySelectorAll('.color-option');
+            
+            colorOptions.forEach(color => {
+                color.addEventListener('click', () => {
+                    currentColor = color.dataset.color;
+                    
+                    // Remove ativo de todas as opções
+                    colorOptions.forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    
+                    // Marca a opção selecionada como ativa
+                    color.classList.add('active');
+                    
+                    if (currentTool === 'pencil') {
+                        ctx.strokeStyle = currentColor;
+                    }
+                });
+            });
+        }
+
+        // Função para obter coordenadas corrigidas
+        function getCanvasCoordinates(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (clientX - rect.left) * scaleFactor;
+            const y = (clientY - rect.top) * scaleFactor;
+            return { x, y };
+        }
+
+        // Configura eventos de desenho
+        function setupDrawingEvents() {
+            // Função comum para iniciar desenho
+            function startDrawing(x, y) {
+                if (currentTool === 'paint') return;
+                
+                isDrawing = true;
+                const coords = getCanvasCoordinates(x, y);
+                lastX = coords.x;
+                lastY = coords.y;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+            }
+
+            // Função comum para continuar desenho
+            function continueDrawing(x, y) {
+                if (!isDrawing) return;
+                
+                const coords = getCanvasCoordinates(x, y);
+                const xPos = coords.x;
+                const yPos = coords.y;
+                
+                if (currentTool === 'pencil' || currentTool === 'eraser') {
+                    ctx.lineTo(xPos, yPos);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(xPos, yPos);
+                }
+                
+                lastX = xPos;
+                lastY = yPos;
+            }
+
+            // Função comum para terminar desenho
+            function endDrawing() {
+                if (isDrawing) {
+                    isDrawing = false;
+                    saveState();
+                }
+            }
+
+            // Eventos de mouse
+            canvas.addEventListener('mousedown', (e) => {
+                startDrawing(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                continueDrawing(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('mouseup', endDrawing);
+            canvas.addEventListener('mouseout', endDrawing);
+
+            // Eventos de touch
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                startDrawing(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                continueDrawing(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                endDrawing();
+                
+                // Para o balde de tinta em touch
+                if (currentTool === 'paint') {
+                    const touch = e.changedTouches[0];
+                    const coords = getCanvasCoordinates(touch.clientX, touch.clientY);
+                    const x = Math.floor(coords.x);
+                    const y = Math.floor(coords.y);
+                    
+                    floodFill(x, y, currentColor);
+                    saveState();
+                }
+            }, { passive: false });
+
+            // Evento de clique para balde de tinta (mouse)
+            canvas.addEventListener('click', (e) => {
+                if (currentTool === 'paint') {
+                    const coords = getCanvasCoordinates(e.clientX, e.clientY);
+                    const x = Math.floor(coords.x);
+                    const y = Math.floor(coords.y);
+                    
+                    floodFill(x, y, currentColor);
+                    saveState();
+                }
+            });
+        }
+
+        // Redimensiona o canvas mantendo a proporção
+        function resizeCanvas() {
+            const container = document.querySelector('.canvas-container');
+            const containerWidth = Math.min(container.offsetWidth, 780);
+            const canvasRatio = 840 / 780;
+            const containerHeight = containerWidth * canvasRatio;
+            
+            // Ajusta o tamanho exibido
+            canvas.style.width = containerWidth + 'px';
+            canvas.style.height = containerHeight + 'px';
+            
+            // Calcula o fator de escala
+            scaleFactor = canvas.width / containerWidth;
+        }
+
+        // Event listeners para ações
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Limpar todo o desenho?')) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                saveState();
+            }
+        });
+
+        undoBtn.addEventListener('click', () => restoreState(historyPointer - 1));
+        redoBtn.addEventListener('click', () => restoreState(historyPointer + 1));
+        
+        saveBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'nia-draw-' + new Date().toISOString().slice(0,10) + '.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+
+        // Atalhos de teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'z') {
+                e.preventDefault();
+                if (historyPointer > 0) restoreState(historyPointer - 1);
+            } else if (e.ctrlKey && e.key === 'y') {
+                e.preventDefault();
+                if (historyPointer < drawingHistory.length - 1) restoreState(historyPointer + 1);
+            }
+        });
+
+        // Inicialização
+        function init() {
+            initCanvas();
+            updateColorOptionsListeners();
+            setupDrawingEvents();
+            resizeCanvas();
+            
+            // Adiciona um listener para redimensionamento com debounce
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(resizeCanvas, 100);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
